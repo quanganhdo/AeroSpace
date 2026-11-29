@@ -92,9 +92,11 @@ Fork release versions track the canonical AeroSpace version and append a `cotton
 ### Sparkle signing key
 
 The private update-signing key is stored in the login Keychain under account
-`do.anh.Aerospace`. The repository stores its public key in
+`do.anh.Aerospace.backup-2026-11-29`. The repository stores its public key in
 `script/sparkle-public-key.txt`. Keep a secure backup of the private key using
-Sparkle's `generate_keys --account do.anh.Aerospace -x <private-key-file>` tool.
+Sparkle's `generate_keys --account do.anh.Aerospace.backup-2026-11-29 -x <private-key-file>` tool.
+
+This is the rotated Sparkle signing key used from Cotton .10 onward.
 
 Sparkle updates are distributed as Developer ID signed, notarized DMGs. This
 allows existing installations to accept a replacement Sparkle key when the old

@@ -30,7 +30,6 @@ targets:
   AeroSpaceCli:
     type: tool
     platform: macOS
-    deploymentTarget: "13.0"
     sources:
       - "../Sources/Cli"
     dependencies:
@@ -47,7 +46,6 @@ targets:
   AeroSpace:
     type: application
     platform: macOS
-    deploymentTarget: ${XCODEGEN_DEPLOYMENT_TARGET}
     sources:
       - "../Sources/AeroSpaceApp"
       - "../resources"

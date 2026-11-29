@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")"
 source ./script/setup.sh
+source ./versions.sh
+
+export SWIFTPM_MACOS_MIN_DEPLOYMENT_TARGET=$MACOS_MIN_DEPLOYMENT_TARGET
 
 build_version="0.20.3-Beta-cotton.2"
 build_number="$(git rev-list --count HEAD)"
@@ -48,7 +51,7 @@ submission_zip=".release/AeroSpace-v$build_version-notarization.zip"
 
 rm -rf "$app_path" "$release_dir" "$release_zip" "$sparkle_dmg" "$submission_zip" "$dmg_contents_dir"
 
-build_options="ARCHS=arm64 ONLY_ACTIVE_ARCH=NO MARKETING_VERSION=$build_version CURRENT_PROJECT_VERSION=$build_number AEROSPACE_CODE_SIGN_IDENTITY=\"$codesign_identity\" AEROSPACE_BUILD_INFO_LDFLAGS=\"-sectcreate __TEXT __aero_build $build_info_file\" OTHER_CODE_SIGN_FLAGS=--timestamp"
+build_options="ARCHS=arm64 ONLY_ACTIVE_ARCH=NO MARKETING_VERSION=$build_version CURRENT_PROJECT_VERSION=$build_number MACOSX_DEPLOYMENT_TARGET=${MACOS_MIN_DEPLOYMENT_TARGET}.0 AEROSPACE_CODE_SIGN_IDENTITY=\"$codesign_identity\" AEROSPACE_BUILD_INFO_LDFLAGS=\"-sectcreate __TEXT __aero_build $build_info_file\" OTHER_CODE_SIGN_FLAGS=--timestamp"
 for scheme in AeroSpace AeroSpaceCli; do
     flowdeck build \
         -w "$PWD/xcode/AeroSpace.xcodeproj" \

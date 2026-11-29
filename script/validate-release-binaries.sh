@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")/.."
 source ./script/setup.sh
+source ./versions.sh
 
 required_app_files=(
     .release/AeroSpace.app/Contents/MacOS/AeroSpace
@@ -66,6 +67,14 @@ check-dylibs() {
 
 check-no-rpath-dylibs .release/aerospace
 
+check-deployment-target() {
+    check-equals "$1 (arm64) deployment target" "$MACOS_MIN_DEPLOYMENT_TARGET.0" \
+        "$(xcrun vtool -arch arm64 -show-build "$1" | awk '$1 == "minos" { print $2 }')"
+}
+
+check-deployment-target .release/AeroSpace.app/Contents/MacOS/AeroSpace
+check-deployment-target .release/aerospace
+
 expected_app_rpaths=$(cat <<EOF
 /usr/lib/swift
 @executable_path/../Frameworks
@@ -94,7 +103,6 @@ expected_app_dylibs=$(cat <<EOF
 	/System/Library/Frameworks/CoreGraphics.framework/Versions/A/CoreGraphics
 	/System/Library/Frameworks/ServiceManagement.framework/Versions/A/ServiceManagement
 	/System/Library/Frameworks/SwiftUI.framework/Versions/A/SwiftUI
-	/usr/lib/libc++.1.dylib
 	@rpath/libswiftCompatibilitySpan.dylib
 EOF
 )

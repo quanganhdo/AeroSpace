@@ -2,6 +2,10 @@
 cd "$(dirname "$0")"
 source ./script/setup.sh
 
+source ./versions.sh
+export SWIFTPM_MACOS_MIN_DEPLOYMENT_TARGET=$MACOS_MIN_DEPLOYMENT_TARGET
+export SWIFTPM_WARNINGS_AS_ERRORS=1
+
 build_version="0.0.0-SNAPSHOT"
 build_number="$(git rev-list --count HEAD)"
 codesign_identity="aerospace-codesign-certificate"
@@ -35,7 +39,7 @@ build_info_file="$PWD/.build-info.txt"
 printf '%s\n%s\n%s\n' "$build_version" "$(git rev-parse HEAD)" "$(git rev-parse --short HEAD)" > "$build_info_file"
 
 swift_build_cli=(build -c release --arch arm64 --product aerospace)
-swift "${swift_build_cli[@]}" -Xswiftc -warnings-as-errors \
+swift "${swift_build_cli[@]}" \
     -Xlinker -sectcreate \
     -Xlinker __TEXT \
     -Xlinker __aero_build \
@@ -46,22 +50,24 @@ rm -rf .release && mkdir .release
 
 cd ./xcode
     xcode_configuration="Release"
-    xcodebuild -version
+    /usr/bin/xcrun xcodebuild -version | tee ../.release/xcodebuild.log
     extra_xcodebuild_args=()
     if test "$timestamp_signatures" = 1; then
         extra_xcodebuild_args+=("OTHER_CODE_SIGN_FLAGS=--timestamp")
     fi
-    xcodebuild-pretty ../.release/xcodebuild.log clean build \
+    /usr/bin/xcrun xcodebuild clean build \
         -scheme AeroSpace \
         -destination "generic/platform=macOS" \
         -configuration "$xcode_configuration" \
         -derivedDataPath .xcode-build \
         ARCHS=arm64 \
+        MACOSX_DEPLOYMENT_TARGET="${MACOS_MIN_DEPLOYMENT_TARGET}.0" \
         MARKETING_VERSION="$build_version" \
         CURRENT_PROJECT_VERSION="$build_number" \
         AEROSPACE_CODE_SIGN_IDENTITY="$codesign_identity" \
         AEROSPACE_BUILD_INFO_LDFLAGS="-sectcreate __TEXT __aero_build $build_info_file" \
-        "${extra_xcodebuild_args[@]}"
+        "${extra_xcodebuild_args[@]}" 2>&1 \
+        | tee -a ../.release/xcodebuild.log
 cd -
 
 /usr/bin/ditto --noclone --arch arm64 \
@@ -71,9 +77,9 @@ cp "$cli_bin_path/aerospace" .release
 
 # Binary reproducibility: strip non-portable rpaths
 # https://github.com/swiftlang/swift-package-manager/issues/10760
-xcrun objdump --macho --rpaths --no-leading-headers --arch all .release/aerospace | grep -vE '^(@|/usr/lib/swift$)' | sort -u |
+/usr/bin/xcrun objdump --macho --rpaths --no-leading-headers --arch all .release/aerospace | grep -vE '^(@|/usr/lib/swift$)' | sort -u |
     while IFS= read -r rpath; do
-        install_name_tool -delete_rpath "$rpath" .release/aerospace
+        /usr/bin/install_name_tool -delete_rpath "$rpath" .release/aerospace
     done
 
 ################

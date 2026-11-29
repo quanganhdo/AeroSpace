@@ -30,3 +30,8 @@ ISSoundAdditions is used as a convenient API to change system volume.
 [Sparkle GitHub link](https://github.com/sparkle-project/Sparkle).
 [Sparkle license](./third-party-license/LICENSE-Sparkle.txt).
 Sparkle provides secure application updates.
+
+**swift-syntax**
+[swift-syntax GitHub link](https://github.com/swiftlang/swift-syntax).
+[swift-syntax Apache 2.0 license](./third-party-license/LICENSE-swift-syntax.txt).
+The compiler plugin protocol implementation in Sources/Macros is based on swift-syntax's PluginMessages.swift.

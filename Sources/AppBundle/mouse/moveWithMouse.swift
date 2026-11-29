@@ -20,7 +20,7 @@ func movedObs(_: AXObserver, ax: AXUIElement, notif: CFString, _: UnsafeMutableR
         }
         moveWithMouseTask?.cancel()
         moveWithMouseTask = Task.startUnstructured {
-            try checkCancellation()
+            try checkCancellation(.cancellable)
             try await runLightSession(.ax(notif), token) {
                 try await moveWithMouse(window)
             }
@@ -97,7 +97,7 @@ func swapWindows(mruDominant window1: Window, _ window2: Window) {
     window1.markAsMostRecentChild()
 }
 
-extension CGPoint {
+extension Point {
     @MainActor
     func findWindowRecursively(
         in tree: TilingContainer,

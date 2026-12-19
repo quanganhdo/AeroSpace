@@ -45,9 +45,10 @@ public func menuBar(viewModel: TrayMenuModel, updater: SPUUpdater) -> some Scene
             openConfigButton()
             reloadConfigButton(warningsAsErrors: false)
         } else {
-            Button("AeroSpace requires accessibility permission to move windows") {
+            Button("\(aeroSpaceAppName) needs macOS permission to move windows") {
                 viewModel.axPermissionStatus = .waitingWithPrompt
             }
+            Divider()
         }
         Button("Quit \(aeroSpaceAppName)") {
             Task.startUnstructured {
